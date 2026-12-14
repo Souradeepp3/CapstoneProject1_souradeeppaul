@@ -5,43 +5,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>বিরল ডুব — বাঙালির দৈনিক ট্রিভিয়া</title>
 <meta name="claude:search" content="A daily Bengali-language trivia game in the style of rare-answer quiz games. Seven open-ended questions about Bengali culture (rivers, sweets, writers, festivals); type an answer within 30 seconds and rarer answers score more points. Dark teal look, with a shareable emoji result and a practice mode.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Hind+Siliguri:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#0b2a35;--card:#12404f;--ink:#f4f1e8;--mut:#9fc3cc;--acc:#ff8a3d;--good:#4ade80;--bad:#f87171}
+:root{--bg:#05030f;--cy:#00f0ff;--mg:#ff2bd6;--yl:#fcee0a;--ink:#e8f6ff;--mut:#7fa6c2}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#176078,var(--bg));color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",Kalpurush,system-ui,sans-serif;display:flex;justify-content:center}
-main{width:100%;max-width:560px;padding:20px 16px 40px}
-h1{margin:6px 0 2px;font-size:2rem;text-align:center}
-.sub{text-align:center;color:var(--mut);margin:0 0 18px}
-.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 6px 24px #0006}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#2a1200;font-weight:700}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--mut)}
-button:disabled{opacity:.5;cursor:default}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",Kalpurush,system-ui,sans-serif;display:flex;justify-content:center;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+body::before{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:55vh;z-index:0;
+ background:linear-gradient(var(--mg) 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,var(--mg) 1px,transparent 1px) 0 0/60px 100%;
+ opacity:.28;transform:perspective(380px) rotateX(62deg);transform-origin:bottom;animation:grid 1.6s linear infinite;
+ -webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+@keyframes grid{to{background-position:0 48px,60px 0}}
+body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0004 3px);mix-blend-mode:multiply;animation:flick 6s infinite}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.6}98%{opacity:1}99%{opacity:.7}}
+main{position:relative;z-index:2;width:100%;max-width:580px;padding:22px 16px 40px}
+h1{margin:6px 0 0;font-family:Orbitron,"Hind Siliguri",sans-serif;font-weight:900;font-size:2.3rem;text-align:center;color:var(--cy);letter-spacing:2px;text-shadow:0 0 8px var(--cy),0 0 24px var(--cy);position:relative;animation:pulse 3s ease-in-out infinite}
+h1::before,h1::after{content:attr(data-t);position:absolute;left:0;right:0;top:0;overflow:hidden}
+h1::before{color:var(--mg);text-shadow:none;animation:gl1 3.2s infinite steps(1)}
+h1::after{color:var(--yl);text-shadow:none;animation:gl2 3.2s infinite steps(1)}
+@keyframes gl1{0%,90%,100%{transform:none;clip-path:inset(0 0 100% 0)}91%{transform:translate(-4px,1px);clip-path:inset(20% 0 55% 0)}94%{transform:translate(3px,-1px);clip-path:inset(60% 0 10% 0)}}
+@keyframes gl2{0%,92%,100%{transform:none;clip-path:inset(0 0 100% 0)}93%{transform:translate(4px,0);clip-path:inset(40% 0 30% 0)}96%{transform:translate(-3px,1px);clip-path:inset(5% 0 80% 0)}}
+@keyframes pulse{50%{text-shadow:0 0 4px var(--cy),0 0 14px var(--cy)}}
+.sub{text-align:center;color:var(--mut);margin:4px 0 20px;letter-spacing:.5px}
+.card{position:relative;background:linear-gradient(160deg,#0d0a2399,#1a0b3399);backdrop-filter:blur(6px);padding:22px;border:1px solid var(--cy);
+ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));box-shadow:inset 0 0 30px #00f0ff22;animation:in .6s ease-out}
+.wrap{filter:drop-shadow(0 0 10px #00f0ff88)}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.97)}}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;padding:12px 20px;color:#05030f;background:var(--yl);letter-spacing:.5px;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));transition:.15s;box-shadow:0 0 18px var(--yl)}
+button:hover:not(:disabled){transform:translateY(-2px) scale(1.04);filter:brightness(1.2)}
+button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}
 .row{display:flex;gap:10px;margin-top:14px}
-input{flex:1;font:inherit;font-size:1.1rem;padding:12px;border-radius:12px;border:2px solid #2b6577;background:#0b2a35;color:var(--ink);min-width:0}
-input:focus{outline:none;border-color:var(--acc)}
-.top{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:8px}
-.bar{height:8px;background:#0b2a35;border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width 1s linear}
-.q{font-size:1.4rem;line-height:1.5;margin:18px 0 4px}
-.res{margin-top:14px;padding:12px;border-radius:12px;background:#0b2a35}
-.pts{font-size:1.6rem;font-weight:700}
-.good{color:var(--good)}.bad{color:var(--bad)}
-.depth{height:10px;border-radius:6px;background:linear-gradient(90deg,#4ade80,#facc15,#f87171);position:relative;margin:8px 0}
-.depth b{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px}
+input{flex:1;min-width:0;font:inherit;font-size:1.15rem;padding:12px;background:#05030fcc;color:var(--cy);border:1px solid var(--mg);border-radius:0;caret-color:var(--yl);transition:.2s}
+input:focus{outline:none;box-shadow:0 0 16px var(--mg),inset 0 0 10px #ff2bd633}
+.top{display:flex;justify-content:space-between;font-family:Orbitron,"Hind Siliguri",sans-serif;font-size:.85rem;color:var(--mut);margin-bottom:8px}
+#t{color:var(--yl);text-shadow:0 0 8px var(--yl)}
+.low #t{color:var(--mg);text-shadow:0 0 10px var(--mg);animation:blink .5s infinite}
+@keyframes blink{50%{opacity:.3}}
+.bar{height:8px;background:#ffffff14;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--mg));box-shadow:0 0 12px var(--cy);transition:width 1s linear}
+.low .bar i{animation:blink .5s infinite}
+.q{font-size:1.45rem;line-height:1.55;margin:20px 0 4px;animation:in .5s ease-out;text-shadow:0 0 12px #00f0ff55}
+.res{margin-top:14px;padding:14px;border:1px solid var(--cy);background:#05030f99;animation:in .4s ease-out}
+.res.hit{border-color:var(--yl);box-shadow:0 0 24px #fcee0a55}
+.res.miss{border-color:var(--mg);animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pts{font-family:Orbitron,"Hind Siliguri",sans-serif;font-size:2rem;font-weight:900}
+.good{color:var(--yl);text-shadow:0 0 14px var(--yl)}.bad{color:var(--mg);text-shadow:0 0 14px var(--mg)}
+.tag{display:inline-block;margin-left:8px;padding:2px 8px;font-size:.8rem;border:1px solid currentColor;animation:blink 1s 3}
+.depth{height:12px;border:1px solid #ffffff44;background:linear-gradient(90deg,var(--cy),var(--yl),var(--mg));position:relative;margin:12px 0 6px}
+.depth b{position:absolute;top:-7px;left:0;width:4px;height:24px;background:#fff;box-shadow:0 0 12px #fff;transition:left 1.2s cubic-bezier(.2,.9,.2,1)}
 .dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
-.dots span{width:12px;height:12px;border-radius:50%;background:#2b6577}
-.dots .on{background:var(--acc)}
+.dots span{width:26px;height:5px;background:#ffffff22;transition:.3s}
+.dots .on{background:var(--cy);box-shadow:0 0 10px var(--cy)}
 .list{font-size:.95rem;color:var(--mut);margin-top:8px;line-height:1.7}
-pre{white-space:pre-wrap;background:#0b2a35;padding:12px;border-radius:12px;font:inherit}
-.big{font-size:3rem;font-weight:800;text-align:center;color:var(--acc)}
+pre{white-space:pre-wrap;background:#05030fcc;padding:12px;border:1px dashed var(--cy);font:inherit;font-size:1.1rem;animation:in .6s .3s both}
+.big{font-family:Orbitron,"Hind Siliguri",sans-serif;font-size:4rem;font-weight:900;text-align:center;color:var(--yl);text-shadow:0 0 12px var(--yl),0 0 40px var(--mg)}
 .center{text-align:center}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
 <main>
-<h1>🦐 বিরল ডুব</h1>
+<h1 data-t="বিরল ডুব">বিরল ডুব</h1>
 <p class="sub">যত বিরল উত্তর, তত বেশি নম্বর — প্রতিদিন নতুন ৭টি প্রশ্ন</p>
-<div id="app" class="card"></div>
+<div class="wrap"><div id="app" class="card"></div></div>
 </main>
 <script>
 // প্রতিটি উত্তর: [দেখানোর নাম, নম্বর(১–১০০, যত বিরল তত বেশি), [বিকল্প বানান/ইংরেজি হরফে]]
@@ -107,6 +136,7 @@ function home(){
 function start(seed,daily){G={ids:pick(seed),i:0,score:0,log:[],daily};ask()}
 
 function ask(){
+  $.classList.remove("low");
   const q=Q[G.ids[G.i]];let t=TIME;
   $.innerHTML=`<div class="dots">${G.ids.map((_,k)=>`<span class="${k<=G.i?"on":""}"></span>`).join("")}</div>
   <div class="top"><span>প্রশ্ন ${bn(G.i+1)}/${bn(N)}</span><span>স্কোর ${bn(G.score)}</span><span id="t">${bn(t)}s</span></div>
@@ -116,23 +146,24 @@ function ask(){
   const inp=document.getElementById("in"),b=document.getElementById("b"),tt=document.getElementById("t");
   let over=false;
   const fin=txt=>{if(over)return;over=true;clearInterval(iv);reveal(q,txt)};
-  const iv=setInterval(()=>{t--;tt.textContent=bn(t)+"s";b.style.width=(t/TIME*100)+"%";if(t<=0)fin("")},1000);
+  const iv=setInterval(()=>{t--;tt.textContent=bn(t)+"s";if(t<=10)$.classList.add("low");b.style.width=(t/TIME*100)+"%";if(t<=0)fin("")},1000);
   document.getElementById("ok").onclick=()=>fin(inp.value);
   inp.onkeydown=e=>{if(e.key==="Enter")fin(inp.value)};inp.focus();
 }
 
 function reveal(q,txt){
   const e=lookup(q,txt);let p=0,msg;
-  if(e){p=e[1];msg=`<div class="pts good">+${bn(p)}</div><div>✅ ${e[0]}</div>`}
+  if(e){p=e[1];msg=`<div class="pts good">+<span class="cu" data-v="${p}">০</span>${p>=70?'<span class="tag good">অতি বিরল!</span>':p>=35?'<span class="tag good">বিরল</span>':""}</div><div>✅ ${e[0]}</div>`}
   else msg=`<div class="pts bad">০</div><div>${txt.trim()?`❌ “${txt.trim()}” আমাদের তালিকায় নেই`:"⏰ সময় শেষ"}</div>`;
   G.score+=p;G.log.push(p);
   const best=[...q.a].sort((x,y)=>y[1]-x[1]).slice(0,4).map(x=>x[0]).join("، ");
   const common=[...q.a].sort((x,y)=>x[1]-y[1]).slice(0,3).map(x=>x[0]).join("، ");
   $.querySelector(".row").remove();
-  document.getElementById("out").innerHTML=`<div class="res">${msg}
-  <div class="depth"><b style="left:calc(${p}% - 2px)"></b></div>
+  document.getElementById("out").innerHTML=`<div class="res ${p?"hit":"miss"}">${msg}
+  <div class="depth"><b></b></div>
   <div class="list">সবচেয়ে চেনা: ${common}<br>সবচেয়ে বিরল: ${best}</div></div>
   <div class="row"><button id="n">${G.i+1<N?"পরের প্রশ্ন ➜":"ফলাফল ➜"}</button></div>`;
+  setTimeout(()=>{const m=document.querySelector('.depth b');if(m)m.style.left=`calc(${p}% - 2px)`},60);countUp();burst(p);
   const n=document.getElementById("n");n.focus();
   n.onclick=()=>{G.i++;G.i<N?ask():finish()};
 }
@@ -149,11 +180,27 @@ function dayKeyDiff(a,b){const f=k=>new Date(Math.floor(k/10000),Math.floor(k/10
 function rank(s){return s>=400?"🐋 অতল সাগরের রাজা":s>=300?"🦈 গভীর ডুবুরি":s>=200?"🐟 দক্ষ সাঁতারু":s>=100?"🦐 চিংড়ি-ছানা":"🌊 পুকুরঘাটের সাঁতারু"}
 function end(r,daily){
   const share=`🦐 বিরল ডুব ${bn(r.score)} পয়েন্ট\n${r.log.map(p=>p>=70?"🟥":p>=35?"🟨":p>0?"🟩":"⬛").join("")}\n${rank(r.score)}`;
-  $.innerHTML=`<div class="center"><div class="big">${bn(r.score)}</div><p>${rank(r.score)}</p>
+  $.innerHTML=`<div class="center"><div class="big"><span class="cu" data-v="${r.score}">০</span></div><p>${rank(r.score)}</p>
   <pre>${share}</pre><button id="c">কপি করো</button> <button class="ghost" id="h">হোম</button></div>`;
+  countUp(1400);burst(r.score/4);
   document.getElementById("c").onclick=e=>{try{navigator.clipboard.writeText(share).catch(()=>{})}catch(x){}e.target.textContent="কপি হয়েছে ✓"};
   document.getElementById("h").onclick=home;
 }
+
+function countUp(d=700){document.querySelectorAll(".cu").forEach(el=>{const v=+el.dataset.v,t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/d);el.textContent=bn(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)})}
+// পটভূমির বুদবুদ ও নিয়ন কণা
+const cv=document.getElementById("bg"),cx=cv.getContext("2d");let W,H,P=[],B=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener("resize",rs);rs();
+const COL=["#00f0ff","#ff2bd6","#fcee0a"];
+for(let i=0;i<45;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*9,v:.3+Math.random()*1.1,c:COL[i%3],ph:Math.random()*6});
+function burst(n){for(let i=0;i<Math.min(60,n);i++)B.push({x:W/2,y:H/2,a:Math.random()*6.28,s:2+Math.random()*7,l:1,c:COL[i%3]})}
+function draw(t){cx.clearRect(0,0,W,H);
+  for(const p of P){p.y-=p.v;p.x+=Math.sin(t/900+p.ph)*.5;if(p.y<-20){p.y=H+20;p.x=Math.random()*W}
+    cx.strokeStyle=p.c;cx.globalAlpha=.35;cx.shadowColor=p.c;cx.shadowBlur=12;cx.lineWidth=1.5;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.stroke()}
+  for(const b of B){b.x+=Math.cos(b.a)*b.s;b.y+=Math.sin(b.a)*b.s;b.l-=.02;cx.globalAlpha=Math.max(0,b.l);cx.fillStyle=b.c;cx.shadowColor=b.c;cx.shadowBlur=14;cx.fillRect(b.x,b.y,4,4)}
+  B=B.filter(b=>b.l>0);cx.globalAlpha=1;requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
 home();
 </script>
 </body>
