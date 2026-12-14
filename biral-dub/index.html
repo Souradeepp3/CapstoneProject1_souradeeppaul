@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>বিরল ডুব — বাঙালির দৈনিক ট্রিভিয়া</title>
+<meta name="claude:search" content="A daily Bengali-language trivia game in the style of rare-answer quiz games. Seven open-ended questions about Bengali culture (rivers, sweets, writers, festivals); type an answer within 30 seconds and rarer answers score more points. Dark teal look, with a shareable emoji result and a practice mode.">
 <style>
 :root{--bg:#0b2a35;--card:#12404f;--ink:#f4f1e8;--mut:#9fc3cc;--acc:#ff8a3d;--good:#4ade80;--bad:#f87171}
 *{box-sizing:border-box}
@@ -89,8 +90,8 @@ function lookup(q,input){const k=norm(input);if(!k)return null;
   for(const e of q.a){if(norm(e[0])===k||e[2].some(x=>norm(x)===k))return e}return null}
 
 let G; // game state
-const store=JSON.parse(localStorage.getItem("biral-dub")||"{}");
-const save=()=>localStorage.setItem("biral-dub",JSON.stringify(store));
+let store={};try{store=JSON.parse(localStorage.getItem("biral-dub")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("biral-dub",JSON.stringify(store))}catch(e){}};
 
 function home(){
   const today=dayKey(), done=store.last===today;
@@ -150,7 +151,7 @@ function end(r,daily){
   const share=`🦐 বিরল ডুব ${bn(r.score)} পয়েন্ট\n${r.log.map(p=>p>=70?"🟥":p>=35?"🟨":p>0?"🟩":"⬛").join("")}\n${rank(r.score)}`;
   $.innerHTML=`<div class="center"><div class="big">${bn(r.score)}</div><p>${rank(r.score)}</p>
   <pre>${share}</pre><button id="c">কপি করো</button> <button class="ghost" id="h">হোম</button></div>`;
-  document.getElementById("c").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(share);e.target.textContent="কপি হয়েছে ✓"};
+  document.getElementById("c").onclick=e=>{try{navigator.clipboard.writeText(share).catch(()=>{})}catch(x){}e.target.textContent="কপি হয়েছে ✓"};
   document.getElementById("h").onclick=home;
 }
 home();
