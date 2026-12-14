@@ -63,10 +63,12 @@ input:focus{outline:none;box-shadow:0 0 16px var(--mg),inset 0 0 10px #ff2bd633}
 pre{white-space:pre-wrap;background:#05030fcc;padding:12px;border:1px dashed var(--cy);font:inherit;font-size:1.1rem;animation:in .6s .3s both}
 .big{font-family:Orbitron,"Hind Siliguri",sans-serif;font-size:4rem;font-weight:900;text-align:center;color:var(--yl);text-shadow:0 0 12px var(--yl),0 0 40px var(--mg)}
 .center{text-align:center}
+#mute{position:fixed;top:10px;right:10px;z-index:5;padding:8px 12px;font-size:1.1rem}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
+<button id="mute" class="ghost" aria-label="সাউন্ড">🔊</button>
 <main>
 <h1 data-t="বিরল ডুব">বিরল ডুব</h1>
 <p class="sub">যত বিরল উত্তর, তত বেশি নম্বর — প্রতিদিন নতুন ৭টি প্রশ্ন</p>
@@ -105,6 +107,24 @@ const Q=[
 ["বর্ষা",8,["borsha","barsha"]],["বসন্ত",10,["basanta","boshonto"]],["শীত",12,["shit","sheet","winter"]],["গ্রীষ্ম",18,["grishmo","grisma","গ্রীস্ম"]],["শরৎ",40,["shorot","sharat","শরত"]],["হেমন্ত",70,["hemanta","hemonto"]]]}
 ];
 
+
+// সাউন্ড (WebAudio দিয়ে তৈরি, কোনো ফাইল লাগে না)
+let AC=null,muted=false;try{muted=localStorage.getItem("biral-mute")==="1"}catch(e){}
+const mb=document.getElementById("mute");mb.textContent=muted?"🔇":"🔊";
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}return AC}
+function tone(f,d=.15,type="square",vol=.07,at=0,f2){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={
+  click(){tone(520,.07,"square",.05);tone(780,.07,"square",.04,.05)},
+  start(){[262,330,392,523].forEach((f,i)=>tone(f,.14,"sawtooth",.06,i*.08));tone(80,.5,"sine",.12,0,40)},
+  tick(){tone(900,.04,"square",.04)},
+  hit(p){const b=300+p*4;tone(b,.12,"square",.07);tone(b*1.5,.18,"square",.07,.09);if(p>=35)[1,1.25,1.5,2].forEach((m,i)=>tone(b*m*1.5,.16,"triangle",.07,.18+i*.07));if(p>=70)tone(b*4,.5,"sine",.06,.5,b*6)},
+  miss(){tone(180,.3,"sawtooth",.08,0,70);tone(120,.3,"square",.05,.1,50)},
+  end(s){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"square",.06,i*.1));tone(131,.9,"sawtooth",.05,.1)}
+};
+mb.onclick=()=>{muted=!muted;mb.textContent=muted?"🔇":"🔊";try{localStorage.setItem("biral-mute",muted?"1":"0")}catch(e){}if(!muted)sfx.click()};
+document.addEventListener("click",e=>{if(e.target.closest("button")&&e.target.id!=="mute"&&e.target.id!=="ok"&&e.target.id!=="n")sfx.click()});
 const TIME=30, N=7;
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const norm=s=>s.normalize("NFC").toLowerCase().replace(/[‌‍\s\-.,'"’]/g,"");
@@ -133,7 +153,7 @@ function home(){
   document.getElementById("p").onclick=()=>start(Math.floor(Math.random()*1e9),false);
 }
 
-function start(seed,daily){G={ids:pick(seed),i:0,score:0,log:[],daily};ask()}
+function start(seed,daily){sfx.start();G={ids:pick(seed),i:0,score:0,log:[],daily};ask()}
 
 function ask(){
   $.classList.remove("low");
@@ -146,13 +166,13 @@ function ask(){
   const inp=document.getElementById("in"),b=document.getElementById("b"),tt=document.getElementById("t");
   let over=false;
   const fin=txt=>{if(over)return;over=true;clearInterval(iv);reveal(q,txt)};
-  const iv=setInterval(()=>{t--;tt.textContent=bn(t)+"s";if(t<=10)$.classList.add("low");b.style.width=(t/TIME*100)+"%";if(t<=0)fin("")},1000);
-  document.getElementById("ok").onclick=()=>fin(inp.value);
+  const iv=setInterval(()=>{t--;tt.textContent=bn(t)+"s";if(t<=10){$.classList.add("low");sfx.tick()}b.style.width=(t/TIME*100)+"%";if(t<=0)fin("")},1000);
+  document.getElementById("ok").onclick=()=>{sfx.click();fin(inp.value)};
   inp.onkeydown=e=>{if(e.key==="Enter")fin(inp.value)};inp.focus();
 }
 
 function reveal(q,txt){
-  const e=lookup(q,txt);let p=0,msg;
+  const e=lookup(q,txt);e?sfx.hit(e[1]):sfx.miss();let p=0,msg;
   if(e){p=e[1];msg=`<div class="pts good">+<span class="cu" data-v="${p}">০</span>${p>=70?'<span class="tag good">অতি বিরল!</span>':p>=35?'<span class="tag good">বিরল</span>':""}</div><div>✅ ${e[0]}</div>`}
   else msg=`<div class="pts bad">০</div><div>${txt.trim()?`❌ “${txt.trim()}” আমাদের তালিকায় নেই`:"⏰ সময় শেষ"}</div>`;
   G.score+=p;G.log.push(p);
@@ -165,7 +185,7 @@ function reveal(q,txt){
   <div class="row"><button id="n">${G.i+1<N?"পরের প্রশ্ন ➜":"ফলাফল ➜"}</button></div>`;
   setTimeout(()=>{const m=document.querySelector('.depth b');if(m)m.style.left=`calc(${p}% - 2px)`},60);countUp();burst(p);
   const n=document.getElementById("n");n.focus();
-  n.onclick=()=>{G.i++;G.i<N?ask():finish()};
+  n.onclick=()=>{sfx.click();G.i++;G.i<N?ask():finish()};
 }
 
 function finish(){
@@ -182,7 +202,7 @@ function end(r,daily){
   const share=`🦐 বিরল ডুব ${bn(r.score)} পয়েন্ট\n${r.log.map(p=>p>=70?"🟥":p>=35?"🟨":p>0?"🟩":"⬛").join("")}\n${rank(r.score)}`;
   $.innerHTML=`<div class="center"><div class="big"><span class="cu" data-v="${r.score}">০</span></div><p>${rank(r.score)}</p>
   <pre>${share}</pre><button id="c">কপি করো</button> <button class="ghost" id="h">হোম</button></div>`;
-  countUp(1400);burst(r.score/4);
+  countUp(1400);burst(r.score/4);sfx.end(r.score);
   document.getElementById("c").onclick=e=>{try{navigator.clipboard.writeText(share).catch(()=>{})}catch(x){}e.target.textContent="কপি হয়েছে ✓"};
   document.getElementById("h").onclick=home;
 }
