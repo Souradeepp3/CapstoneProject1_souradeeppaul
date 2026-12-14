@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বিরল ডুব — বাঙালির দৈনিক ট্রিভিয়া</title>
+<style>
+:root{--bg:#0b2a35;--card:#12404f;--ink:#f4f1e8;--mut:#9fc3cc;--acc:#ff8a3d;--good:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#176078,var(--bg));color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",Kalpurush,system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:20px 16px 40px}
+h1{margin:6px 0 2px;font-size:2rem;text-align:center}
+.sub{text-align:center;color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 6px 24px #0006}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#2a1200;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--mut)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;margin-top:14px}
+input{flex:1;font:inherit;font-size:1.1rem;padding:12px;border-radius:12px;border:2px solid #2b6577;background:#0b2a35;color:var(--ink);min-width:0}
+input:focus{outline:none;border-color:var(--acc)}
+.top{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:8px}
+.bar{height:8px;background:#0b2a35;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width 1s linear}
+.q{font-size:1.4rem;line-height:1.5;margin:18px 0 4px}
+.res{margin-top:14px;padding:12px;border-radius:12px;background:#0b2a35}
+.pts{font-size:1.6rem;font-weight:700}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.depth{height:10px;border-radius:6px;background:linear-gradient(90deg,#4ade80,#facc15,#f87171);position:relative;margin:8px 0}
+.depth b{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dots span{width:12px;height:12px;border-radius:50%;background:#2b6577}
+.dots .on{background:var(--acc)}
+.list{font-size:.95rem;color:var(--mut);margin-top:8px;line-height:1.7}
+pre{white-space:pre-wrap;background:#0b2a35;padding:12px;border-radius:12px;font:inherit}
+.big{font-size:3rem;font-weight:800;text-align:center;color:var(--acc)}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>🦐 বিরল ডুব</h1>
+<p class="sub">যত বিরল উত্তর, তত বেশি নম্বর — প্রতিদিন নতুন ৭টি প্রশ্ন</p>
+<div id="app" class="card"></div>
+</main>
+<script>
+// প্রতিটি উত্তর: [দেখানোর নাম, নম্বর(১–১০০, যত বিরল তত বেশি), [বিকল্প বানান/ইংরেজি হরফে]]
+const Q=[
+{q:"বাংলাদেশ বা বাংলার একটি নদীর নাম বলো।",a:[
+["পদ্মা",10,["padma","পদ্দা"]],["মেঘনা",12,["meghna"]],["যমুনা",15,["jamuna","yamuna","জমুনা"]],["বুড়িগঙ্গা",35,["buriganga"]],["কর্ণফুলী",40,["karnaphuli","কর্নফুলী"]],["তিস্তা",45,["teesta","tista"]],["গঙ্গা",14,["ganga","ganges"]],["ভাগীরথী",50,["bhagirathi","ভাগিরথী"]],["দামোদর",55,["damodar"]],["সুরমা",60,["surma"]],["কুশিয়ারা",75,["kushiyara"]],["ধলেশ্বরী",80,["dhaleshwari"]],["ইছামতী",85,["ichamati","ইছামতি"]],["শীতলক্ষ্যা",90,["shitalakshya","শীতলক্ষা"]],["গড়াই",95,["gorai"]],["অজয়",88,["ajay"]],["রূপনারায়ণ",92,["rupnarayan"]]]},
+{q:"বাঙালির একটি মিষ্টির নাম বলো।",a:[
+["রসগোল্লা",8,["rosogolla","rasgulla","roshogolla","রসগোলা"]],["সন্দেশ",12,["sandesh","সন্দেস"]],["মিষ্টি দই",20,["মিষ্টিদই","mishti doi","দই"]],["চমচম",30,["chomchom","চমচম"]],["জিলাপি",35,["jalebi","জিলেপি"]],["পান্তুয়া",40,["pantua","পানতুয়া"]],["রাজভোগ",45,["rajbhog"]],["পায়েস",25,["payesh","payesh","পায়স"]],["পাটিসাপটা",60,["patishapta"]],["লেডিকেনি",70,["ledikeni"]],["মিহিদানা",75,["mihidana"]],["সীতাভোগ",80,["sitabhog","সিতাভোগ"]],["কাঁচাগোল্লা",85,["kanchagolla","কাচাগোল্লা"]],["ক্ষীরকদম",90,["kheerkadam"]],["গজা",78,["gaja"]],["নাড়ু",70,["naru","নারকেল নাড়ু","নাড়ু"]]]},
+{q:"একজন বাঙালি লেখক বা কবির নাম বলো।",a:[
+["রবীন্দ্রনাথ ঠাকুর",5,["rabindranath","tagore","রবীন্দ্রনাথ","রবিঠাকুর","রবীন্দ্রনাথঠাকুর"]],["কাজী নজরুল ইসলাম",8,["nazrul","nojrul","নজরুল","কাজীনজরুল"]],["হুমায়ূন আহমেদ",20,["humayun ahmed","হুমায়ুন আহমেদ","হুমায়ূন"]],["শরৎচন্দ্র চট্টোপাধ্যায়",20,["sarat chandra","শরৎচন্দ্র","শরৎ চন্দ্র"]],["বঙ্কিমচন্দ্র চট্টোপাধ্যায়",25,["bankim","বঙ্কিমচন্দ্র","বঙ্কিম"]],["জীবনানন্দ দাশ",30,["jibanananda","জীবনানন্দ"]],["সত্যজিৎ রায়",45,["satyajit","satyajit ray","সত্যজিৎ"]],["মাইকেল মধুসূদন দত্ত",50,["michael madhusudan","মধুসূদন","মাইকেল"]],["বিভূতিভূষণ বন্দ্যোপাধ্যায়",55,["bibhutibhushan","বিভূতিভূষণ"]],["সুকান্ত ভট্টাচার্য",55,["sukanta","সুকান্ত"]],["সুনীল গঙ্গোপাধ্যায়",60,["sunil gangopadhyay","সুনীল"]],["মানিক বন্দ্যোপাধ্যায়",65,["manik bandyopadhyay","মানিক"]],["তারাশঙ্কর বন্দ্যোপাধ্যায়",65,["tarashankar","তারাশঙ্কর"]],["শামসুর রাহমান",70,["shamsur rahman","শামসুর"]],["শীর্ষেন্দু মুখোপাধ্যায়",75,["shirshendu","শীর্ষেন্দু"]],["জসীমউদ্দীন",80,["jasimuddin","জসীম উদ্দীন","জসীম উদদীন"]],["লালন ফকির",60,["lalon","লালন","লালনশাহ"]],["অন্নদাশঙ্কর রায়",92,["annadashankar","অন্নদাশঙ্কর"]]]},
+{q:"বাংলার একটি মাছের নাম বলো।",a:[
+["ইলিশ",6,["ilish","hilsa","ইলিস"]],["রুই",12,["rui","rohu"]],["চিংড়ি",20,["chingri","চিংড়ী"]],["কাতলা",25,["katla","catla"]],["কই",40,["koi"]],["মাগুর",50,["magur"]],["শিং",55,["shing","singi","সিংগি"]],["ভেটকি",55,["bhetki","ভেটকী"]],["পাবদা",60,["pabda"]],["পুঁটি",65,["puti","পুটি"]],["তেলাপিয়া",70,["tilapia"]],["বোয়াল",75,["boal"]],["মৌরলা",80,["mourola","মৌরালা"]],["টেংরা",80,["tangra","ট্যাংরা"]],["চিতল",85,["chital"]],["পাঙাশ",35,["pangas","পাংগাস","পাঙ্গাস"]],["বাটা",78,["bata"]],["ফলি",90,["foli"]]]},
+{q:"বাংলা বছরের একটি মাসের নাম বলো।",a:[
+["বৈশাখ",10,["boishakh","baishakh","বৈশাখ"]],["চৈত্র",20,["choitro","chaitra","চৈত্র"]],["শ্রাবণ",22,["srabon","shrabon","শ্রাবন"]],["ফাল্গুন",25,["falgun","ফাল্গুন"]],["আশ্বিন",30,["ashwin","আশ্বীন"]],["কার্তিক",45,["kartik","কার্তিক"]],["পৌষ",50,["poush","pous"]],["মাঘ",55,["magh"]],["অগ্রহায়ণ",60,["agrahayan","অগ্রহায়ন"]],["আষাঢ়",60,["asharh","ashar","আষাঢ"]],["জ্যৈষ্ঠ",65,["joishtho","jaistha","জ্যৈষ্ঠ্য","জৈষ্ঠ্য"]],["ভাদ্র",70,["bhadro","bhadra"]]]},
+{q:"বাংলার একটি উৎসব বা পার্বণের নাম বলো।",a:[
+["দুর্গাপূজা",8,["durga puja","দুর্গাপুজা","দূর্গাপূজা","পূজা","puja"]],["ঈদ",10,["eid","ঈদ উল ফিতর","ঈদুল ফিতর","ঈদুল আযহা","ঈদুল আজহা"]],["পহেলা বৈশাখ",12,["pohela boishakh","নববর্ষ","পয়লা বৈশাখ","পহেলাবৈশাখ"]],["সরস্বতী পূজা",20,["saraswati puja","সরস্বতীপূজা","বসন্তপঞ্চমী"]],["কালীপূজা",25,["kali puja","কালী পূজা","দীপাবলি","দিওয়ালি"]],["দোল",40,["holi","দোলযাত্রা","হোলি","বসন্ত উৎসব"]],["লক্ষ্মীপূজা",50,["lakshmi puja","লক্ষ্মী পূজা"]],["বড়দিন",50,["christmas","ক্রিসমাস"]],["রথযাত্রা",55,["rath yatra","রথ"]],["পৌষ সংক্রান্তি",60,["পৌষসংক্রান্তি","পৌষ পার্বণ","মকর সংক্রান্তি"]],["নবান্ন",65,["nabanna"]],["জন্মাষ্টমী",70,["janmashtami"]],["ভাইফোঁটা",70,["bhai phota","ভাইফোটা","ভাই ফোঁটা"]],["মহরম",75,["muharram","আশুরা"]],["বুদ্ধ পূর্ণিমা",80,["বুদ্ধপূর্ণিমা","buddha purnima"]],["চড়ক",85,["charak","চড়কপূজা","গাজন"]],["পৌষ মেলা",88,["poush mela"]]]},
+{q:"বাংলার একটি পাখির নাম বলো।",a:[
+["দোয়েল",8,["doyel","dayel"]],["কাক",12,["kak","crow"]],["চড়ুই",15,["chorui","sparrow"]],["কোকিল",18,["kokil","cuckoo"]],["টিয়া",22,["tia","tiya","parrot"]],["ময়না",25,["moyna","myna"]],["শালিক",28,["shalik","salik"]],["বক",35,["bok","bak"]],["ঘুঘু",40,["ghughu"]],["পেঁচা",45,["pecha","owl","পেচা"]],["মাছরাঙা",55,["machranga","kingfisher","মাছরাঙ্গা"]],["বুলবুলি",60,["bulbuli","বুলবুল"]],["বাবুই",70,["babui"]],["ফিঙে",75,["finge","ফিঙা"]],["হাঁস",20,["hash","duck","হাস"]],["মুরগি",30,["murgi","মুরগী"]],["ডাহুক",85,["dahuk"]],["হরিয়াল",88,["hariyal"]],["বউ কথা কও",92,["bou kotha kao","বৌ কথা কও"]],["খঞ্জনা",95,["khanjana"]]]},
+{q:"বাংলাদেশ বা পশ্চিমবঙ্গের একটি শহরের নাম বলো।",a:[
+["ঢাকা",5,["dhaka","dacca"]],["কলকাতা",5,["kolkata","calcutta","কোলকাতা"]],["চট্টগ্রাম",15,["chittagong","chattogram","চিটাগাং"]],["সিলেট",22,["sylhet"]],["খুলনা",28,["khulna"]],["রাজশাহী",30,["rajshahi"]],["দার্জিলিং",30,["darjeeling","দার্জিলিঙ"]],["বরিশাল",35,["barisal","barishal"]],["হাওড়া",40,["howrah"]],["রংপুর",45,["rangpur"]],["কুমিল্লা",45,["comilla","cumilla"]],["ময়মনসিংহ",50,["mymensingh"]],["যশোর",55,["jessore","jashore"]],["শিলিগুড়ি",55,["siliguri"]],["বগুড়া",65,["bogra","bogura"]],["বর্ধমান",60,["burdwan","bardhaman"]],["বাঁকুড়া",70,["bankura"]],["দিনাজপুর",70,["dinajpur"]],["মেদিনীপুর",75,["medinipur","midnapore"]],["পুরুলিয়া",80,["purulia"]],["কৃষ্ণনগর",85,["krishnanagar"]],["কক্সবাজার",25,["coxs bazar","cox's bazar","কক্সবাজার"]]]},
+{q:"একটি বাঙালি খাবারের নাম বলো (মিষ্টি বাদে)।",a:[
+["খিচুড়ি",10,["khichuri","khichdi","খিচুরি","খিচুড়ী"]],["বিরিয়ানি",12,["biryani","বিরিয়ানী"]],["লুচি",20,["luchi","puri"]],["ফুচকা",25,["fuchka","puchka","পুচকা"]],["মুড়ি",25,["muri"]],["রোল",30,["roll","কাটি রোল"]],["কাচ্চি",40,["kacchi","কাচ্চি বিরিয়ানি"]],["পিঠা",40,["pitha","পিঠে","পুলিপিঠা"]],["চপ",45,["chop","বেগুনি","চপ-মুড়ি"]],["ভর্তা",45,["bharta","ভর্তা"]],["শুক্তো",55,["shukto","শুক্ত"]],["ঘুগনি",60,["ghugni"]],["তেহারি",65,["tehari"]],["শাক",70,["shak"]],["পোস্ত",80,["posto"]],["মোচার ঘণ্ট",85,["mochar ghonto","মোচা"]],["মাছের ঝোল",8,["macher jhol","মাছ","ঝোল","মাছভাত","ভাত"]],["চিংড়ি মালাইকারি",60,["chingri malaikari","মালাইকারি"]],["দালদা",95,["ডালডা"]]]},
+{q:"একটি বাদ্যযন্ত্রের নাম বলো।",a:[
+["তবলা",10,["tabla"]],["হারমোনিয়াম",12,["harmonium","হারমোনিয়ম"]],["বাঁশি",15,["bashi","flute","বাঁশী"]],["গিটার",20,["guitar"]],["একতারা",25,["ektara"]],["ঢোল",30,["dhol"]],["দোতারা",35,["dotara","দোতারা"]],["সেতার",40,["sitar"]],["ঢাক",45,["dhak"]],["বেহালা",50,["behala","violin"]],["খোল",55,["khol"]],["সরোদ",60,["sarod"]],["সানাই",65,["shehnai","sanai"]],["খঞ্জনি",70,["khanjani"]],["মাদল",80,["madal"]],["এসরাজ",85,["esraj"]],["করতাল",75,["kartal"]],["পিয়ানো",50,["piano"]]]},
+{q:"একটি ফুলের নাম বলো।",a:[
+["শাপলা",8,["shapla","water lily"]],["গোলাপ",10,["golap","rose"]],["জবা",22,["joba"]],["বেলি",25,["beli","বেলী","জুঁই"]],["পদ্ম",30,["padma","lotus","পদ্দ"]],["কৃষ্ণচূড়া",30,["krishnachura"]],["শিউলি",35,["shiuli","শিউলী"]],["রজনীগন্ধা",40,["rajanigandha"]],["গাঁদা",45,["gada","marigold"]],["কদম",50,["kadam"]],["শিমুল",60,["shimul"]],["টগর",65,["tagar"]],["হাসনাহেনা",70,["hasnahena"]],["কাঁঠালচাঁপা",75,["kathalchapa"]],["অপরাজিতা",80,["aparajita"]],["কাশফুল",55,["kash","কাশ"]],["দোলনচাঁপা",90,["dolonchapa"]],["বকুল",58,["bakul"]],["পলাশ",62,["palash"]],["জারুল",85,["jarul"]]]},
+{q:"বাংলা গল্প-উপন্যাসের একটি জনপ্রিয় চরিত্রের নাম বলো।",a:[
+["ফেলুদা",8,["feluda","প্রদোষ মিত্র"]],["গোপাল ভাঁড়",14,["gopal bhar","গোপালভাঁড়"]],["ব্যোমকেশ",18,["byomkesh","ব্যোমকেশ বক্সী"]],["অপু",25,["apu"]],["কাকাবাবু",30,["kakababu"]],["তোপসে",35,["topshe"]],["জটায়ু",38,["jatayu","লালমোহন"]],["টেনিদা",40,["tenida"]],["দেবদাস",45,["devdas","debdas"]],["কাবুলিওয়ালা",50,["kabuliwala"]],["ঘনাদা",55,["ghanada"]],["দুর্গা",55,["durga"]],["শ্রীকান্ত",60,["srikanta"]],["হাবুল সেন",75,["habul"]],["নন্টে ফন্টে",80,["nonte fonte","নন্টে"]],["মিনি",85,["mini"]],["বাঁটুল",85,["bantul"]],["হর্ষবর্ধন",90,["harshabardhan"]],["টুনটুনি",40,["tuntuni"]],["হ য ব র ল",95,["হযবরল"]]]},
+{q:"বাঙালির প্রিয় একটি খেলার নাম বলো।",a:[
+["ক্রিকেট",5,["cricket"]],["ফুটবল",6,["football","soccer"]],["ক্যারম",25,["carrom","কেরাম"]],["লুডো",30,["ludo"]],["দাবা",35,["dabaa","chess"]],["কাবাডি",40,["kabaddi"]],["ব্যাডমিন্টন",45,["badminton"]],["ঘুড়ি ওড়ানো",60,["ঘুড়ি","ghuri","kite"]],["টেবিল টেনিস",70,["table tennis","পিংপং"]],["হা-ডু-ডু",70,["hadudu","হাডুডু"]],["কানামাছি",75,["kanamachi"]],["ডাংগুলি",80,["dangguli","ডাংগুলি","গুলিডান্ডা"]],["গোল্লাছুট",70,["gollachut"]],["বাঘবন্দি",90,["baghbandi"]],["বৌচি",90,["bouchi"]],["টেনিস",50,["tennis"]],["ব্যাডমিন্টন",45,["badminton"]],["লুকোচুরি",35,["lukochuri","চোর পুলিশ"]],["ষোলোগুটি",95,["shologuti"]]]},
+{q:"বাংলার একটি ঋতুর নাম বলো।",a:[
+["বর্ষা",8,["borsha","barsha"]],["বসন্ত",10,["basanta","boshonto"]],["শীত",12,["shit","sheet","winter"]],["গ্রীষ্ম",18,["grishmo","grisma","গ্রীস্ম"]],["শরৎ",40,["shorot","sharat","শরত"]],["হেমন্ত",70,["hemanta","hemonto"]]]}
+];
+
+const TIME=30, N=7;
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const norm=s=>s.normalize("NFC").toLowerCase().replace(/[‌‍\s\-.,'"’]/g,"");
+const $=document.getElementById("app");
+
+function seedRand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function dayKey(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function pick(seed){const r=seedRand(seed),idx=[...Q.keys()];
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return idx.slice(0,N)}
+function lookup(q,input){const k=norm(input);if(!k)return null;
+  for(const e of q.a){if(norm(e[0])===k||e[2].some(x=>norm(x)===k))return e}return null}
+
+let G; // game state
+const store=JSON.parse(localStorage.getItem("biral-dub")||"{}");
+const save=()=>localStorage.setItem("biral-dub",JSON.stringify(store));
+
+function home(){
+  const today=dayKey(), done=store.last===today;
+  $.innerHTML=`<div class="center"><p>প্রতিটি প্রশ্নে <b>${bn(TIME)} সেকেন্ড</b> সময়। সবচেয়ে চেনা উত্তরে কম নম্বর, গভীরে ডুব দিয়ে বিরল উত্তর খুঁজলে বেশি! ভুল বা পুনরাবৃত্ত উত্তরে শূন্য।</p>
+  ${store.streak?`<p>🔥 টানা ${bn(store.streak)} দিন</p>`:""}
+  ${done?`<p>আজকের খেলা শেষ — স্কোর <b>${bn(store.score)}</b></p><button id="r">ফলাফল দেখো</button> <button class="ghost" id="p">আবার অনুশীলন</button>`
+  :`<button id="s">আজকের ডুব শুরু করো</button> <button class="ghost" id="p">অনুশীলন (র‍্যান্ডম)</button>`}</div>`;
+  const s=document.getElementById("s");if(s)s.onclick=()=>start(today,true);
+  const r=document.getElementById("r");if(r)r.onclick=()=>end(store.result,true);
+  document.getElementById("p").onclick=()=>start(Math.floor(Math.random()*1e9),false);
+}
+
+function start(seed,daily){G={ids:pick(seed),i:0,score:0,log:[],daily};ask()}
+
+function ask(){
+  const q=Q[G.ids[G.i]];let t=TIME;
+  $.innerHTML=`<div class="dots">${G.ids.map((_,k)=>`<span class="${k<=G.i?"on":""}"></span>`).join("")}</div>
+  <div class="top"><span>প্রশ্ন ${bn(G.i+1)}/${bn(N)}</span><span>স্কোর ${bn(G.score)}</span><span id="t">${bn(t)}s</span></div>
+  <div class="bar"><i id="b"></i></div>
+  <div class="q">${q.q}</div>
+  <div class="row"><input id="in" autocomplete="off" placeholder="উত্তর লেখো…" autofocus><button id="ok">জমা দাও</button></div><div id="out"></div>`;
+  const inp=document.getElementById("in"),b=document.getElementById("b"),tt=document.getElementById("t");
+  let over=false;
+  const fin=txt=>{if(over)return;over=true;clearInterval(iv);reveal(q,txt)};
+  const iv=setInterval(()=>{t--;tt.textContent=bn(t)+"s";b.style.width=(t/TIME*100)+"%";if(t<=0)fin("")},1000);
+  document.getElementById("ok").onclick=()=>fin(inp.value);
+  inp.onkeydown=e=>{if(e.key==="Enter")fin(inp.value)};inp.focus();
+}
+
+function reveal(q,txt){
+  const e=lookup(q,txt);let p=0,msg;
+  if(e){p=e[1];msg=`<div class="pts good">+${bn(p)}</div><div>✅ ${e[0]}</div>`}
+  else msg=`<div class="pts bad">০</div><div>${txt.trim()?`❌ “${txt.trim()}” আমাদের তালিকায় নেই`:"⏰ সময় শেষ"}</div>`;
+  G.score+=p;G.log.push(p);
+  const best=[...q.a].sort((x,y)=>y[1]-x[1]).slice(0,4).map(x=>x[0]).join("، ");
+  const common=[...q.a].sort((x,y)=>x[1]-y[1]).slice(0,3).map(x=>x[0]).join("، ");
+  $.querySelector(".row").remove();
+  document.getElementById("out").innerHTML=`<div class="res">${msg}
+  <div class="depth"><b style="left:calc(${p}% - 2px)"></b></div>
+  <div class="list">সবচেয়ে চেনা: ${common}<br>সবচেয়ে বিরল: ${best}</div></div>
+  <div class="row"><button id="n">${G.i+1<N?"পরের প্রশ্ন ➜":"ফলাফল ➜"}</button></div>`;
+  const n=document.getElementById("n");n.focus();
+  n.onclick=()=>{G.i++;G.i<N?ask():finish()};
+}
+
+function finish(){
+  const result={score:G.score,log:G.log};
+  if(G.daily){const y=dayKey()-1; // সরল ধারা: আগের দিন খেললে বাড়ে
+    const prev=store.last;store.streak=(prev&&dayKeyDiff(prev,dayKey())===1)?(store.streak||0)+1:1;
+    store.last=dayKey();store.score=G.score;store.result=result;save()}
+  end(result,G.daily);
+}
+function dayKeyDiff(a,b){const f=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);return Math.round((f(b)-f(a))/864e5)}
+
+function rank(s){return s>=400?"🐋 অতল সাগরের রাজা":s>=300?"🦈 গভীর ডুবুরি":s>=200?"🐟 দক্ষ সাঁতারু":s>=100?"🦐 চিংড়ি-ছানা":"🌊 পুকুরঘাটের সাঁতারু"}
+function end(r,daily){
+  const share=`🦐 বিরল ডুব ${bn(r.score)} পয়েন্ট\n${r.log.map(p=>p>=70?"🟥":p>=35?"🟨":p>0?"🟩":"⬛").join("")}\n${rank(r.score)}`;
+  $.innerHTML=`<div class="center"><div class="big">${bn(r.score)}</div><p>${rank(r.score)}</p>
+  <pre>${share}</pre><button id="c">কপি করো</button> <button class="ghost" id="h">হোম</button></div>`;
+  document.getElementById("c").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(share);e.target.textContent="কপি হয়েছে ✓"};
+  document.getElementById("h").onclick=home;
+}
+home();
+</script>
+</body>
+</html>
