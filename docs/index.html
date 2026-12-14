@@ -63,6 +63,10 @@ input:focus{outline:none;box-shadow:0 0 16px var(--mg),inset 0 0 10px #ff2bd633}
 pre{white-space:pre-wrap;background:#05030fcc;padding:12px;border:1px dashed var(--cy);font:inherit;font-size:1.1rem;animation:in .6s .3s both}
 .big{font-family:Orbitron,"Hind Siliguri",sans-serif;font-size:4rem;font-weight:900;text-align:center;color:var(--yl);text-shadow:0 0 12px var(--yl),0 0 40px var(--mg)}
 .center{text-align:center}
+.ad{position:relative;z-index:2;margin:18px auto 0;min-height:0;text-align:center}
+.ad small{display:block;color:var(--mut);font-size:.7rem;letter-spacing:1px}
+footer{position:relative;z-index:2;text-align:center;color:var(--mut);font-size:.8rem;margin-top:22px}
+footer a{color:var(--cy)}
 #mute{position:fixed;top:10px;right:10px;z-index:5;padding:8px 12px;font-size:1.1rem}
 </style>
 </head>
@@ -73,6 +77,8 @@ pre{white-space:pre-wrap;background:#05030fcc;padding:12px;border:1px dashed var
 <h1 data-t="বিরল ডুব">বিরল ডুব</h1>
 <p class="sub">যত বিরল উত্তর, তত বেশি নম্বর — প্রতিদিন নতুন ৭টি প্রশ্ন</p>
 <div class="wrap"><div id="app" class="card"></div></div>
+<div class="ad" id="ad"></div>
+<footer>© বিরল ডুব · <a href="privacy.html">গোপনীয়তা নীতি / Privacy</a></footer>
 </main>
 <script>
 // প্রতিটি উত্তর: [দেখানোর নাম, নম্বর(১–১০০, যত বিরল তত বেশি), [বিকল্প বানান/ইংরেজি হরফে]]
@@ -125,6 +131,15 @@ const sfx={
 };
 mb.onclick=()=>{muted=!muted;mb.textContent=muted?"🔇":"🔊";try{localStorage.setItem("biral-mute",muted?"1":"0")}catch(e){}if(!muted)sfx.click()};
 document.addEventListener("click",e=>{if(e.target.closest("button")&&e.target.id!=="mute"&&e.target.id!=="ok"&&e.target.id!=="n")sfx.click()});
+// ===== বিজ্ঞাপন (Google AdSense) =====
+// নিচের দুটি মান বসালেই বিজ্ঞাপন চালু হবে; ফাঁকা থাকলে কিছুই লোড হয় না।
+const ADSENSE_CLIENT="";   // যেমন "ca-pub-1234567890123456"
+const ADSENSE_SLOT="";     // বিজ্ঞাপন ইউনিটের slot ID
+(function(){if(!ADSENSE_CLIENT||!ADSENSE_SLOT||!/^https?:/.test(location.protocol))return;
+  const sc=document.createElement("script");sc.async=true;sc.crossOrigin="anonymous";
+  sc.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+ADSENSE_CLIENT;document.head.appendChild(sc);
+  document.getElementById("ad").innerHTML='<small>বিজ্ঞাপন</small><ins class="adsbygoogle" style="display:block" data-ad-client="'+ADSENSE_CLIENT+'" data-ad-slot="'+ADSENSE_SLOT+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+  sc.onload=()=>{try{(adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}})();
 const TIME=30, N=7;
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const norm=s=>s.normalize("NFC").toLowerCase().replace(/[‌‍\s\-.,'"’]/g,"");
